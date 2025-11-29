@@ -1,0 +1,72 @@
+-- Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService") -- optional, for timing
+
+local player = Players.LocalPlayer
+local teleportEvent = ReplicatedStorage:WaitForChild("TeleportToJobId")
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 200)
+frame.Position = UDim2.new(0.5, -150, 0.5, -100)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Create TextBox for JobId input
+local jobIdBox = Instance.new("TextBox")
+jobIdBox.Size = UDim2.new(0, 200, 0, 50)
+jobIdBox.Position = UDim2.new(0.5, -100, 0.25, -25)
+jobIdBox.PlaceholderText = "Enter JobId here"
+jobIdBox.ClearTextOnFocus = true
+jobIdBox.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+jobIdBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+jobIdBox.Font = Enum.Font.SourceSans
+jobIdBox.TextSize = 24
+jobIdBox.Parent = frame
+
+-- Create Teleport Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 200, 0, 50)
+button.Position = UDim2.new(0.5, -100, 0.55, -25)
+button.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Text = "Teleport"
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 24
+button.Parent = frame
+
+-- Create Feedback Label
+local feedback = Instance.new("TextLabel")
+feedback.Size = UDim2.new(0, 280, 0, 30)
+feedback.Position = UDim2.new(0.5, -140, 0.85, -15)
+feedback.BackgroundTransparency = 1
+feedback.TextColor3 = Color3.fromRGB(255, 255, 255)
+feedback.Font = Enum.Font.SourceSansBold
+feedback.TextSize = 20
+feedback.Text = ""
+feedback.Parent = frame
+
+-- Function to show feedback message temporarily
+local function showFeedback(message, duration)
+    feedback.Text = message
+    delay(duration, function()
+        feedback.Text = ""
+    end)
+end
+
+-- Teleport functionality
+button.MouseButton1Click:Connect(function()
+    local jobId = jobIdBox.Text
+    if jobId ~= "" then
+        teleportEvent:FireServer(jobId)
+        showFeedback("Teleport request sent!", 3) -- message disappears after 3 seconds
+    else
+        showFeedback("Please enter a JobId!", 3)
+    end
+end)
